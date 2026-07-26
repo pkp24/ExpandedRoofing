@@ -31,10 +31,27 @@ internal static class TranspilerHelper
         }
 
         var thingOwner = new ThingOwner<Thing>();
-        var text = curRoof.defName.Replace("ThickStoneRoof", "");
-        var thingDef = text != "Jade"
-            ? DefDatabase<ThingDef>.GetNamed($"Blocks{text}", false)
-            : DefDatabase<ThingDef>.GetNamed(text, false);
+
+        // Prefer the source stuff recorded on the roof's extension (set on dynamically generated roofs);
+        // fall back to the defName string convention for XML-authored vanilla-stone roofs.
+        var thingDef = curRoof.GetModExtension<RoofExtension>()?.sourceStuff;
+        if (thingDef == null)
+        {
+            var text = curRoof.defName.Replace("ThickStoneRoof", "");
+            thingDef = text != "Jade"
+                ? DefDatabase<ThingDef>.GetNamed($"Blocks{text}", false)
+                : DefDatabase<ThingDef>.GetNamed(text, false);
+        }
+
+        // Only stuff-built spawners (thick stone framing) need a resolved material; solar/transparent
+        // framings have fixed cost lists and CostListAdjusted(null) is valid for them.
+        if (thingDef == null && spawnerDef.MadeFromStuff)
+        {
+            Log.Error($"ExpandedRoofing: could not resolve source material for roof '{curRoof.defName}'; " +
+                      "no leavings dropped.");
+            return;
+        }
+
         foreach (var item in spawnerDef.CostListAdjusted(thingDef))
         {
             var num = KillFinalize(item.count);
