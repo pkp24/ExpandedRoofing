@@ -69,18 +69,4 @@ internal static class TranspilerHelper
     {
         return roofDef == RoofDefOf.RoofTransparent;
     }
-
-    public static bool IsBuildableThickRoof(IntVec3 cell, Map map)
-    {
-        return cell.GetRoof(map) != RimWorld.RoofDefOf.RoofRockThick;
-    }
-
-    public static void FixRoofedPowerOutputFactor(CompPowerPlantSolar comp, IntVec3 c, ref int coveredCells)
-    {
-        var roofDef = comp.parent.Map.roofGrid.RoofAt(c);
-        if (roofDef != null && roofDef != RoofDefOf.RoofTransparent)
-        {
-            coveredCells++;
-        }
-    }
 }
