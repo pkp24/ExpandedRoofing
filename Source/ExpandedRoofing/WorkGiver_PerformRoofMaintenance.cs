@@ -24,11 +24,6 @@ public class WorkGiver_PerformRoofMaintenance : WorkGiver_Scanner
             return false;
         }
 
-        if (!pawn.CanReach(c, PathEndMode.Touch, pawn.NormalMaxDanger()))
-        {
-            return false;
-        }
-
         if (!pawn.Map.roofGrid.RoofAt(c).IsBuildableThickRoof())
         {
             return false;
